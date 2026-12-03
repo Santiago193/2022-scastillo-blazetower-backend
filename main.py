@@ -1,17 +1,11 @@
 """
 main.py — Punto de entrada del backend.
-
-Uso:
-    pip install -r requirements.txt
-    python -m backend.main
-
-Variables de entorno (opcionales):
-    TIKTOK_USERNAME   → tu @ de TikTok (sin el @)
-    WS_PORT           → puerto del servidor WebSocket (default: 8765)
-    WS_HOST           → host del servidor WebSocket (default: 0.0.0.0)
+Funciona tanto como módulo (python -m backend.main) como script directo (python main.py).
 """
 
 import os
+import sys
+
 # Render asigna el puerto via la variable PORT
 if "PORT" in os.environ:
     os.environ.setdefault("WS_PORT", os.environ["PORT"])
@@ -19,8 +13,14 @@ if "PORT" in os.environ:
 import asyncio
 import logging
 
-from .ws_server     import start_server
-from .tiktok_client import connect_tiktok
+# Soporte para ejecución directa (python main.py) y como módulo (-m backend.main)
+if __package__:
+    from .ws_server     import start_server
+    from .tiktok_client import connect_tiktok
+else:
+    sys.path.insert(0, os.path.dirname(__file__))
+    from ws_server     import start_server
+    from tiktok_client import connect_tiktok
 
 logging.basicConfig(
     level=logging.INFO,
@@ -30,12 +30,9 @@ log = logging.getLogger("bot")
 
 
 async def main() -> None:
-    # Arranca el servidor WS primero
     ws_server = await start_server()
     log.info("Servidor WebSocket listo ✅")
 
-    # Corre TikTok y el servidor WS en paralelo
-    # Si TikTok falla, el WS sigue activo para debug con teclado
     await asyncio.gather(
         connect_tiktok(),
         ws_server.wait_closed(),

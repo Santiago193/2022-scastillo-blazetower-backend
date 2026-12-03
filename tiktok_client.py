@@ -19,16 +19,20 @@ from TikTokLive.events import (
     FollowEvent,
 )
 
-from .avatar import get_avatar_b64
-from .config import (
-    EMOJI_CATALOG,
-    EMOJI_COOLDOWN_S,
-    FOLLOW_COOLDOWN_S,
-    FOLLOW_GIFT,
-    FOLLOW_EXTRA_SECONDS,
-    TIKTOK_USERNAME,
-)
-from .ws_server import broadcast
+try:
+    from .avatar import get_avatar_b64
+    from .config import (
+        EMOJI_CATALOG, EMOJI_COOLDOWN_S, FOLLOW_COOLDOWN_S,
+        FOLLOW_GIFT, FOLLOW_EXTRA_SECONDS, TIKTOK_USERNAME,
+    )
+    from .ws_server import broadcast
+except ImportError:
+    from avatar import get_avatar_b64
+    from config import (
+        EMOJI_CATALOG, EMOJI_COOLDOWN_S, FOLLOW_COOLDOWN_S,
+        FOLLOW_GIFT, FOLLOW_EXTRA_SECONDS, TIKTOK_USERNAME,
+    )
+    from ws_server import broadcast
 
 log = logging.getLogger("bot.tiktok")
 
