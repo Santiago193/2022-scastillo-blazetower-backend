@@ -161,10 +161,18 @@ async def on_follow(event: FollowEvent) -> None:
 # ── Conexión ──────────────────────────────────────────────────────
 
 async def connect_tiktok() -> None:
-    """Conecta al directo. No lanza excepción si falla (el servidor WS sigue activo)."""
+    """Conecta al directo. No lanza excepción si falla."""
     log.info("Conectando al directo de TikTok: @%s", TIKTOK_USERNAME)
     try:
         await client.start()
     except Exception as exc:
         log.error("No se pudo conectar a TikTok Live: %s", exc)
-        log.info("El servidor WS sigue activo. Puedes usar las teclas de debug en el navegador.")
+
+
+async def disconnect_tiktok() -> None:
+    """Desconecta del directo si está activo."""
+    try:
+        await client.disconnect()
+        log.info("Desconectado de TikTok Live.")
+    except Exception as exc:
+        log.warning("Error al desconectar: %s", exc)
